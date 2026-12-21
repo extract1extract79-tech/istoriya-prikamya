@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>История Прикамья — интерактивное пособие, 5–9 классы</title>
+<meta name="description" content="Интерактивное пособие по истории Пермского края для 5–9 классов: учебные разделы, лента времени, викторины и проекты.">
+<meta name="theme-color" content="#0E5A47">
+<link rel="icon" type="image/jpeg" href="./img/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root {
+    --stone: #EEF1EC;
+    --surface: #F9FBF8;
+    --ink: #13211C;
+    --malachite: #0E5A47;
+    --bronze: #B8772F;
+    --muted: rgba(19, 33, 28, 0.64);
+    --line: rgba(19, 33, 28, 0.1);
+    --radius: 20px;
+    --display: 'Unbounded', system-ui, sans-serif;
+    --body: 'Manrope', system-ui, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--body);
+    background: var(--stone);
+    color: var(--ink);
+    line-height: 1.6;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+  img { display: block; max-width: 100%; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--bronze); outline-offset: 3px; border-radius: 8px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+  .icon { width: 20px; height: 20px; flex-shrink: 0; }
+  h1, h2, h3 { font-family: var(--display); line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+
+  /* ---------- Header ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(238, 241, 236, 0.86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 68px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark {
+    width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+    object-fit: cover; object-position: 30% center;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+  .brand-text strong { font-family: var(--display); font-size: 15px; font-weight: 600; }
+  .brand-text span { font-size: 12px; color: var(--muted); }
+  .nav { display: flex; gap: 4px; padding: 4px; background: var(--surface); border-radius: 999px; border: 1px solid var(--line); }
+  .nav button {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 14px; border-radius: 999px;
+    font-size: 14px; font-weight: 600; color: var(--muted);
+    transition: background .2s, color .2s;
+  }
+  .nav button .icon { width: 16px; height: 16px; }
+  .nav button:hover { color: var(--ink); }
+  .nav button[aria-current="page"] { background: var(--malachite); color: var(--surface); }
+
+  /* Mobile bottom nav */
+  @media (max-width: 860px) {
+    .topbar .nav { display: none; }
+    .bottom-nav {
+      position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 60;
+      display: flex; justify-content: space-between;
+      background: var(--ink); border-radius: 22px; padding: 6px;
+      box-shadow: 0 12px 30px rgba(19,33,28,.25);
+    }
+    .bottom-nav button {
+      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 8px 4px; border-radius: 16px; font-size: 11px; font-weight: 600;
+      color: rgba(249,251,248,.6);
+    }
+    .bottom-nav button[aria-current="page"] { background: rgba(249,251,248,.12); color: var(--surface); }
+    .bottom-nav button[aria-current="page"] .icon { color: var(--bronze); }
+    main { padding-bottom: 96px; }
+  }
+  @media (min-width: 861px) { .bottom-nav { display: none; } }
+
+  /* ---------- Sections ---------- */
+  main { padding-top: 28px; }
+  .view { display: none; }
+  .view.active { display: block; animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .stagger > * { animation: rise .55s cubic-bezier(.2,.7,.2,1) both; }
+  .stagger > *:nth-child(2) { animation-delay: .06s; }
+  .stagger > *:nth-child(3) { animation-delay: .12s; }
+  .stagger > *:nth-child(4) { animation-delay: .18s; }
+  .stagger > *:nth-child(5) { animation-delay: .24s; }
+  .stagger > *:nth-child(6) { animation-delay: .30s; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--bronze);
+  }
+  .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin: 56px 0 22px; flex-wrap: wrap; }
+  .section-head h2 { font-size: clamp(24px, 3.4vw, 34px); margin-top: 8px; }
+  .section-head p { color: var(--muted); max-width: 460px; }
+  .page-title { margin: 8px 0 28px; }
+  .page-title h1 { font-size: clamp(30px, 5vw, 48px); margin: 10px 0 10px; }
+  .page-title p { color: var(--muted); max-width: 620px; font-size: 17px; }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 14px 22px; border-radius: 999px; font-weight: 700; font-size: 15px;
+    transition: transform .2s, background .2s, box-shadow .2s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary { background: var(--bronze); color: var(--ink); }
+  .btn-primary:hover { box-shadow: 0 10px 24px rgba(184,119,47,.35); }
+  .btn-dark { background: var(--malachite); color: var(--surface); }
+  .btn-ghost { background: rgba(249,251,248,.14); color: var(--surface); border: 1px solid rgba(249,251,248,.3); }
+  .btn-outline { border: 1px solid var(--line); background: var(--surface); }
+  .btn-outline:hover { border-color: var(--ink); }
+  .back { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--muted); margin-bottom: 18px; }
+  .back:hover { color: var(--ink); }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative; border-radius: 28px; overflow: hidden;
+    min-height: 520px; display: flex; align-items: flex-end;
+    color: var(--surface);
+  }
+  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(19,33,28,.05) 20%, rgba(19,33,28,.88) 100%);
+  }
+  .hero-content { position: relative; z-index: 1; padding: 40px; max-width: 760px; }
+  .hero .eyebrow { color: var(--surface); background: rgba(249,251,248,.14); padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(249,251,248,.25); }
+  .hero h1 { font-size: clamp(38px, 7vw, 76px); font-weight: 700; margin: 18px 0 14px; }
+  .hero h1 em { font-style: normal; color: var(--bronze); }
+  .hero p { font-size: 18px; opacity: .88; max-width: 520px; margin-bottom: 26px; }
+  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 600px) {
+    .hero { min-height: 480px; border-radius: 22px; }
+    .hero-content { padding: 24px; }
+  }
+
+  /* ---------- Feature row ---------- */
+  .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 14px; }
+  @media (max-width: 860px) { .features { grid-template-columns: repeat(2, 1fr); } }
+  .feature {
+    text-align: left; background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 14px;
+    transition: transform .25s, border-color .25s;
+  }
+  .feature:hover { transform: translateY(-3px); border-color: var(--malachite); }
+  .feature-icon { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: rgba(14,90,71,.1); color: var(--malachite); }
+  .feature strong { font-family: var(--display); font-size: 16px; font-weight: 600; display: block; margin-bottom: 4px; }
+  .feature span { font-size: 14px; color: var(--muted); }
+
+  /* ---------- Class cards ---------- */
+  .class-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+  .class-card {
+    position: relative; text-align: left; border-radius: var(--radius); overflow: hidden;
+    aspect-ratio: 3 / 4; color: var(--surface); display: flex; align-items: flex-end;
+    isolation: isolate; box-shadow: 0 1px 0 var(--line);
+  }
+  .class-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+  .class-card::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(19,33,28,0) 35%, rgba(19,33,28,.9) 100%); }
+  .class-card:hover img { transform: scale(1.07); }
+  .class-card .grade {
+    position: absolute; top: 14px; left: 14px;
+    font-family: var(--display); font-weight: 700; font-size: 13px;
+    background: var(--surface); color: var(--ink); padding: 6px 12px; border-radius: 999px;
+  }
+  .class-card .body { padding: 18px; width: 100%; }
+  .class-card h3 { font-size: 19px; margin-bottom: 6px; }
+  .class-card .meta { display: flex; align-items: center; justify-content: space-between; font-size: 13px; opacity: .85; }
+  .class-card .arrow { width: 36px; height: 36px; border-radius: 50%; background: var(--bronze); color: var(--ink); display: grid; place-items: center; transition: transform .3s; }
+  .class-card:hover .arrow { transform: rotate(-45deg); }
+
+  /* ---------- Timeline (signature) ---------- */
+  .timeline-shell { background: var(--malachite); color: var(--surface); border-radius: 28px; padding: 36px 0 30px; overflow: hidden; }
+  .timeline-shell .section-head { margin: 0 0 26px; padding: 0 36px; }
+  .timeline-shell .section-head p { color: rgba(249,251,248,.72); }
+  .timeline-shell .eyebrow { color: var(--bronze); }
+  .tl-controls { display: flex; gap: 8px; }
+  .tl-controls button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(249,251,248,.3); display: grid; place-items: center; color: var(--surface); transition: background .2s; }
+  .tl-controls button:hover { background: rgba(249,251,248,.12); }
+  .timeline {
+    display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory;
+    padding: 0 36px 8px; scrollbar-width: none;
+  }
+  .timeline::-webkit-scrollbar { display: none; }
+  .tl-item { flex: 0 0 230px; scroll-snap-align: start; position: relative; padding-right: 20px; }
+  .tl-item::before { content: ''; position: absolute; top: 9px; left: 0; right: 0; height: 2px; background: rgba(249,251,248,.22); }
+  .tl-dot { position: relative; width: 20px; height: 20px; border-radius: 50%; background: var(--malachite); border: 3px solid var(--bronze); margin-bottom: 18px; }
+  .tl-item:hover .tl-dot { background: var(--bronze); }
+  .tl-date { font-family: var(--display); font-size: 22px; font-weight: 600; margin-bottom: 8px; color: var(--surface); }
+  .tl-text { font-size: 14px; color: rgba(249,251,248,.78); }
+  @media (max-width: 600px) {
+    .timeline-shell { border-radius: 22px; padding-top: 26px; }
+    .timeline-shell .section-head, .timeline { padding-left: 22px; padding-right: 22px; }
+    .tl-item { flex-basis: 200px; }
+  }
+
+  /* ---------- Class detail ---------- */
+  .detail-hero { position: relative; border-radius: 28px; overflow: hidden; min-height: 360px; display: flex; align-items: flex-end; color: var(--surface); }
+  .detail-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .detail-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(19,33,28,.1), rgba(19,33,28,.9)); }
+  .detail-hero .inner { position: relative; z-index: 1; padding: 36px; }
+  .detail-hero .grade-pill { display: inline-block; font-family: var(--display); font-weight: 700; font-size: 13px; background: var(--bronze); color: var(--ink); padding: 6px 14px; border-radius: 999px; }
+  .detail-hero h1 { font-size: clamp(30px, 5vw, 52px); margin: 14px 0 10px; }
+  .detail-hero p { opacity: .85; font-size: 17px; }
+  @media (max-width: 600px) { .detail-hero .inner { padding: 22px; } .detail-hero { border-radius: 22px; } }
+
+  .detail-layout { display: grid; grid-template-columns: 1fr 320px; gap: 20px; margin-top: 20px; align-items: start; }
+  @media (max-width: 960px) { .detail-layout { grid-template-columns: 1fr; } }
+  .topics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  @media (max-width: 640px) { .topics { grid-template-columns: 1fr; } }
+  .topic { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; transition: transform .25s, box-shadow .25s; }
+  .topic:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(19,33,28,.1); }
+  .topic-media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--stone); }
+  .topic-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+  .topic:hover .topic-media img { transform: scale(1.05); }
+  .topic-body { position: relative; padding: 32px 22px 22px; display: flex; flex-direction: column; gap: 10px; }
+  .topic-body .topic-icon { position: absolute; left: 22px; top: -20px; background: var(--malachite); color: var(--surface); box-shadow: 0 0 0 4px var(--surface); }
+  .topic-head { display: flex; align-items: center; gap: 12px; }
+  .topic-icon { width: 40px; height: 40px; border-radius: 12px; background: rgba(14,90,71,.1); color: var(--malachite); display: grid; place-items: center; }
+  .topic h3 { font-size: 17px; font-weight: 600; }
+  .topic p { color: var(--muted); font-size: 15px; }
+  .topic strong { color: var(--ink); }
+
+  .aside { position: sticky; top: 88px; display: flex; flex-direction: column; gap: 14px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .panel h3 { font-size: 16px; font-weight: 600; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  .panel h3 .icon { color: var(--bronze); }
+  .chip-list { display: flex; flex-direction: column; gap: 8px; list-style: none; }
+  .chip-list li { padding: 10px 14px; border-radius: 12px; background: var(--stone); font-size: 14px; font-weight: 600; }
+  .panel-cta { background: var(--ink); color: var(--surface); border: 0; }
+  .panel-cta p { color: rgba(249,251,248,.72); font-size: 14px; margin-bottom: 16px; }
+  .panel-cta h3 { color: var(--surface); }
+  .panel-cta .btn { width: 100%; }
+  .pager { display: flex; gap: 10px; }
+  .pager .btn { flex: 1; padding: 12px 14px; font-size: 14px; }
+  .pager .btn:disabled { opacity: .4; pointer-events: none; }
+
+  /* ---------- Quiz ---------- */
+  .quiz-card .meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
+  .best { display: inline-flex; align-items: center; gap: 6px; background: rgba(249,251,248,.16); padding: 4px 10px; border-radius: 999px; }
+
+  .quiz-stage { max-width: 760px; margin: 0 auto; }
+  .quiz-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .quiz-tag { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+  .quiz-tag img { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; }
+  .quiz-score { font-family: var(--display); font-size: 14px; font-weight: 600; background: var(--surface); border: 1px solid var(--line); padding: 8px 14px; border-radius: 999px; }
+  .quiz-badges { display: flex; align-items: center; gap: 8px; }
+  .quiz-timer {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--display); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums;
+    background: var(--malachite); color: var(--surface); padding: 8px 14px; border-radius: 999px;
+    min-width: 84px; justify-content: center; transition: background .3s, color .3s;
+  }
+  .quiz-timer .icon { width: 16px; height: 16px; }
+  .quiz-timer.low { background: var(--bronze); color: var(--ink); animation: pulse 1s ease-in-out infinite; }
+  .quiz-timer.done { animation: none; opacity: .55; }
+  @keyframes pulse { 50% { transform: scale(1.06); } }
+  .timer-track { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; margin: -8px 0 22px; }
+  .timer-bar { height: 100%; background: var(--malachite); transform-origin: left; transition: transform .1s linear, background .3s; }
+  .timer-bar.low { background: var(--bronze); }
+
+  .timer-toggle {
+    display: flex; align-items: center; gap: 14px; cursor: pointer;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px 18px; margin-bottom: 18px; max-width: 460px;
+  }
+  .timer-toggle-icon { width: 40px; height: 40px; border-radius: 12px; background: rgba(14,90,71,.1); color: var(--malachite); display: grid; place-items: center; flex-shrink: 0; }
+  .timer-toggle-text { display: flex; flex-direction: column; flex: 1; line-height: 1.35; }
+  .timer-toggle-text strong { font-family: var(--display); font-size: 15px; font-weight: 600; }
+  .timer-toggle-text span { font-size: 14px; color: var(--muted); }
+  .switch {
+    appearance: none; -webkit-appearance: none; width: 48px; height: 28px; border-radius: 999px;
+    background: var(--line); position: relative; cursor: pointer; transition: background .2s; flex-shrink: 0;
+  }
+  .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 3px rgba(19,33,28,.25); transition: transform .2s; }
+  .switch:checked { background: var(--malachite); }
+  .switch:checked::after { transform: translateX(20px); }
+
+  .final-banner {
+    position: relative; display: flex; align-items: flex-end; width: 100%; min-height: 300px;
+    border-radius: 28px; overflow: hidden; text-align: left; color: var(--surface);
+    margin-bottom: 18px; isolation: isolate;
+  }
+  .final-banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+  .final-banner::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(19,33,28,.92) 0%, rgba(19,33,28,.6) 55%, rgba(19,33,28,.15) 100%); }
+  .final-banner:hover img { transform: scale(1.04); }
+  .final-content { display: flex; flex-direction: column; gap: 12px; padding: 32px; max-width: 560px; }
+  .final-content strong { font-family: var(--display); font-size: clamp(26px, 4vw, 40px); font-weight: 700; line-height: 1.1; }
+  .final-desc { color: rgba(249,251,248,.82); font-size: 16px; }
+  .final-meta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
+  .final-best { font-size: 14px; font-weight: 600; color: rgba(249,251,248,.82); }
+  .final-best:empty { display: none; }
+  @media (max-width: 600px) { .final-content { padding: 22px; } .final-banner { border-radius: 22px; } }
+
+  .breakdown { text-align: left; max-width: 560px; margin: 0 auto 26px; }
+  .breakdown h3 { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+  .breakdown ul { list-style: none; display: grid; gap: 8px; }
+  .bd-row { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 14px; background: var(--stone); }
+  .bd-row img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+  .bd-info { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .bd-info strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bd-bar { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+  .bd-bar span { display: block; height: 100%; background: var(--malachite); border-radius: 999px; }
+  .bd-score { font-family: var(--display); font-weight: 600; font-size: 14px; min-width: 32px; text-align: right; }
+  .bd-link { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: var(--bronze); color: var(--ink); font-size: 13px; font-weight: 700; }
+  .bd-link .icon { width: 14px; height: 14px; }
+  .bd-ok { color: var(--malachite); display: grid; place-items: center; width: 40px; }
+  @media (max-width: 480px) { .bd-link span { display: none; } }
+
+  .result-stats { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: -8px 0 24px; }
+  .result-stats span { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--stone); font-size: 14px; font-weight: 600; }
+  .result-stats .icon { width: 16px; height: 16px; color: var(--bronze); }
+
+  .progress { display: grid; gap: 6px; margin-bottom: 22px; }
+  .progress-segs { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 6px; }
+  .seg { height: 6px; border-radius: 999px; background: var(--line); transition: background .3s; }
+  .seg.current { background: var(--bronze); }
+  .seg.ok { background: var(--malachite); }
+  .seg.bad { background: var(--ink); opacity: .45; }
+  .progress-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+  .question { background: var(--surface); border: 1px solid var(--line); border-radius: 26px; padding: 32px; }
+  @media (max-width: 600px) { .question { padding: 22px; border-radius: 22px; } }
+  .question h2 { font-size: clamp(20px, 3vw, 26px); font-weight: 600; margin-bottom: 24px; }
+  .options { display: grid; gap: 10px; }
+  .option {
+    display: flex; align-items: center; gap: 14px; text-align: left;
+    padding: 16px 18px; border-radius: 16px; border: 2px solid var(--line); background: var(--stone);
+    font-weight: 600; font-size: 16px; transition: border-color .2s, background .2s, transform .2s;
+  }
+  .option:hover:not(:disabled) { border-color: var(--malachite); transform: translateX(4px); }
+  .option .letter { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--surface); font-family: var(--display); font-size: 14px; flex-shrink: 0; }
+  .option .state { margin-left: auto; display: none; }
+  .option:disabled { cursor: default; }
+  .option.correct { border-color: var(--malachite); background: rgba(14,90,71,.1); }
+  .option.correct .letter { background: var(--malachite); color: var(--surface); }
+  .option.correct .state { display: block; color: var(--malachite); }
+  .option.wrong { border-color: var(--bronze); background: rgba(184,119,47,.12); }
+  .option.wrong .letter { background: var(--bronze); color: var(--ink); }
+  .option.wrong .state { display: block; color: var(--bronze); }
+  .option.dim { opacity: .5; }
+  .feedback { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 20px; flex-wrap: wrap; }
+  .feedback-msg { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+  .feedback-msg.ok { color: var(--malachite); }
+  .feedback-msg.bad { color: var(--bronze); }
+  .feedback:has(.explain) { flex-direction: column; align-items: stretch; }
+  .feedback:has(.explain) .btn { align-self: flex-end; }
+  .explain { display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 16px; background: rgba(14,90,71,.08); border: 1px solid rgba(14,90,71,.18); animation: rise .4s cubic-bezier(.2,.7,.2,1) both; }
+  .explain.bad { background: rgba(184,119,47,.1); border-color: rgba(184,119,47,.25); }
+  .explain p { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; color: var(--ink); line-height: 1.6; }
+  .explain p .icon { width: 18px; height: 18px; margin-top: 3px; color: var(--bronze); }
+
+  .result { text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: 28px; padding: 44px 28px; }
+  .ring { width: 180px; height: 180px; margin: 0 auto 22px; position: relative; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 12; }
+  .ring .track { stroke: var(--line); }
+  .ring .bar { stroke: var(--malachite); stroke-linecap: round; transition: stroke-dashoffset 1.2s cubic-bezier(.2,.7,.2,1); }
+  .ring .label { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); }
+  .ring .label strong { font-size: 44px; font-weight: 700; line-height: 1; }
+  .ring .label span { font-size: 13px; color: var(--muted); font-family: var(--body); font-weight: 600; }
+  .result h2 { font-size: clamp(22px, 3.5vw, 30px); margin-bottom: 10px; }
+  .result p { color: var(--muted); margin-bottom: 26px; }
+  .result-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  /* ---------- Projects ---------- */
+  .project-list { display: grid; gap: 14px; }
+  .project-row { display: grid; grid-template-columns: 220px 1fr; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .project-row img { width: 100%; height: 100%; object-fit: cover; min-height: 150px; }
+  .project-row .body { padding: 22px; display: flex; flex-direction: column; gap: 14px; justify-content: center; }
+  .project-row h3 { font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  .project-row h3 small { font-family: var(--body); font-size: 13px; font-weight: 600; color: var(--muted); }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag { padding: 8px 14px; border-radius: 999px; background: var(--stone); font-size: 14px; font-weight: 600; border: 1px solid var(--line); }
+  @media (max-width: 640px) { .project-row { grid-template-columns: 1fr; } .project-row img { height: 140px; } }
+
+  .tips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  @media (max-width: 860px) { .tips { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .tips { grid-template-columns: 1fr; } }
+  .tip { background: var(--ink); color: var(--surface); border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+  .tip .icon { color: var(--bronze); width: 24px; height: 24px; }
+  .tip p { font-size: 15px; color: rgba(249,251,248,.85); }
+
+  /* ---------- Teacher ---------- */
+  .teacher-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  @media (max-width: 760px) { .teacher-grid { grid-template-columns: 1fr; } }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .stat { background: var(--stone); border-radius: 14px; padding: 16px; }
+  .stat strong { font-family: var(--display); font-size: 28px; display: block; color: var(--malachite); line-height: 1.1; }
+  .stat span { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .result-block { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .result-block:first-of-type { border-top: 0; padding-top: 0; }
+  .result-block strong { min-width: 130px; font-size: 14px; color: var(--bronze); text-transform: uppercase; letter-spacing: .06em; }
+  .result-block p { font-size: 15px; color: var(--muted); }
+  @media (max-width: 480px) { .result-block { flex-direction: column; gap: 4px; } }
+  .check-list { list-style: none; display: grid; gap: 10px; }
+  .check-list li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; }
+  .check-list .icon { color: var(--malachite); margin-top: 2px; width: 18px; height: 18px; }
+  .books { list-style: none; display: grid; gap: 10px; }
+  .books li { display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: 14px; background: var(--stone); font-size: 15px; }
+  .books .spine { width: 8px; align-self: stretch; border-radius: 4px; background: var(--malachite); }
+  .books li:nth-child(even) .spine { background: var(--bronze); }
+
+  /* ---------- Footer ---------- */
+  footer { margin-top: 72px; border-top: 1px solid var(--line); padding: 28px 0 36px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <img class="brand-mark" src="./img/logo.jpg" alt="" aria-hidden="true">
+      <div class="brand-text">
+        <strong>История Прикамья</strong>
+        <span>Пособие · 5–9 классы</span>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Основная навигация" data-nav></nav>
+  </div>
+</header>
+
+<nav class="bottom-nav" aria-label="Навигация" data-nav></nav>
+
+<main class="wrap">
+
+  <!-- ГЛАВНАЯ -->
+  <section id="home" class="view active" aria-labelledby="home-title">
+    <div class="hero">
+      <img src="./img/hero.jpg" alt="Долина реки Камы на закате, тайга на крутых берегах">
+      <div class="hero-content">
+        <span class="eyebrow"><i data-lucide="map-pin" class="icon" style="width:14px;height:14px"></i>Пермский край</span>
+        <h1 id="home-title">История <em>Прикамья</em></h1>
+        <p>Интерактивное пособие по истории Пермского края — от пермского моря до 300-летия Перми.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="go('classes')"><i data-lucide="book-open" class="icon"></i>Начать изучение</button>
+          <button class="btn btn-ghost" onclick="go('quiz')"><i data-lucide="trophy" class="icon"></i>Пройти викторину</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="features stagger">
+      <button class="feature" onclick="go('classes')">
+        <span class="feature-icon"><i data-lucide="library" class="icon"></i></span>
+        <span><strong>5 книг</strong><span>От древнего Прикамья до наших дней</span></span>
+      </button>
+      <button class="feature" onclick="go('quiz')">
+        <span class="feature-icon"><i data-lucide="trophy" class="icon"></i></span>
+        <span><strong>Викторины</strong><span>Проверка знаний по каждому классу</span></span>
+      </button>
+      <button class="feature" onclick="go('projects')">
+        <span class="feature-icon"><i data-lucide="backpack" class="icon"></i></span>
+        <span><strong>Проекты</strong><span>Темы для исследовательской работы</span></span>
+      </button>
+      <button class="feature" onclick="go('teacher')">
+        <span class="feature-icon"><i data-lucide="graduation-cap" class="icon"></i></span>
+        <span><strong>Учителю</strong><span>Структура курса и оценивание</span></span>
+      </button>
+    </div>
+
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Учебный курс</span>
+        <h2>Выберите свой класс</h2>
+      </div>
+      <p>Каждая книга — отдельная эпоха истории края с ключевыми темами и проектами.</p>
+    </div>
+    <div class="class-grid stagger" data-class-grid="classes"></div>
+
+    <div class="section-head" style="margin-bottom:0"></div>
+    <div class="timeline-shell">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Лента времени</span>
+          <h2>Ключевые даты истории края</h2>
+        </div>
+        <div class="tl-controls">
+          <button onclick="scrollTimeline(-1)" aria-label="Предыдущие даты"><i data-lucide="arrow-left" class="icon"></i></button>
+          <button onclick="scrollTimeline(1)" aria-label="Следующие даты"><i data-lucide="arrow-right" class="icon"></i></button>
+        </div>
+      </div>
+      <ol class="timeline" id="timeline" tabindex="0" aria-label="Лента времени" style="list-style:none"></ol>
+    </div>
+  </section>
+
+  <!-- КЛАССЫ -->
+  <section id="classes" class="view" aria-labelledby="classes-title">
+    <div class="page-title">
+      <span class="eyebrow">Учебный курс</span>
+      <h1 id="classes-title">Пять книг — пять эпох</h1>
+      <p>Выберите класс, чтобы открыть главные темы, факты и проекты.</p>
+    </div>
+    <div class="class-grid stagger" data-class-grid="classes"></div>
+  </section>
+
+  <!-- ДЕТАЛЬНАЯ СТРАНИЦА КЛАССА -->
+  <section id="class" class="view" aria-live="polite"></section>
+
+  <!-- ВИКТОРИНЫ -->
+  <section id="quiz" class="view" aria-labelledby="quiz-title">
+    <div id="quizMenu">
+      <div class="page-title">
+        <span class="eyebrow">Викторины</span>
+        <h1 id="quiz-title">Проверьте свои знания</h1>
+        <p>По 10 вопросов на каждый класс, каждый раз в новом порядке. Отвечайте по одному — и узнайте, насколько хорошо вы знаете историю Прикамья.</p>
+      </div>
+      <button class="final-banner" onclick="startQuiz('final')">
+        <img src="./img/hero.jpg" alt="">
+        <span class="final-content">
+          <span class="eyebrow"><i data-lucide="crown" class="icon" style="width:14px;height:14px"></i>Итоговая викторина</span>
+          <strong>Вся история Прикамья</strong>
+          <span class="final-desc">15 вопросов — по 3 из каждого класса, с 5 по 9. В конце — разбор, какие эпохи стоит повторить.</span>
+          <span class="final-meta">
+            <span class="btn btn-primary" aria-hidden="true"><i data-lucide="play" class="icon"></i>Начать</span>
+            <span class="final-best" id="finalBest"></span>
+          </span>
+        </span>
+      </button>
+      <label class="timer-toggle">
+        <span class="timer-toggle-icon"><i data-lucide="timer" class="icon"></i></span>
+        <span class="timer-toggle-text">
+          <strong>Режим на время</strong>
+          <span id="timerHint">30 секунд на каждый вопрос</span>
+        </span>
+        <input type="checkbox" class="switch" checked onchange="toggleTimer(this.checked)" aria-describedby="timerHint">
+      </label>
+      <div class="class-grid stagger" data-class-grid="quiz"></div>
+    </div>
+    <div id="quizContent" class="quiz-stage" hidden></div>
+  </section>
+
+  <!-- ПРОЕКТЫ -->
+  <section id="projects" class="view" aria-labelledby="projects-title">
+    <div class="page-title">
+      <span class="eyebrow">Проектная мастерская</span>
+      <h1 id="projects-title">Темы проектов</h1>
+      <p>Примерные темы проектов по каждому классу — согласно методическому пособию.</p>
+    </div>
+    <div class="project-list stagger" id="projectList"></div>
+
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Советы</span>
+        <h2>Как сделать сильный проект</h2>
+      </div>
+    </div>
+    <div class="tips stagger">
+      <div class="tip"><i data-lucide="users" class="icon"></i><p>Используйте семейные архивы, интервью с родственниками</p></div>
+      <div class="tip"><i data-lucide="landmark" class="icon"></i><p>Посещайте краеведческие музеи (Пермь, Соликамск, Чердынь, Хохловка)</p></div>
+      <div class="tip"><i data-lucide="map" class="icon"></i><p>Работайте с картами и историческими источниками</p></div>
+      <div class="tip"><i data-lucide="presentation" class="icon"></i><p>Оформляйте результаты в виде презентаций, макетов, экскурсий</p></div>
+    </div>
+  </section>
+
+  <!-- УЧИТЕЛЮ -->
+  <section id="teacher" class="view" aria-labelledby="teacher-title">
+    <div class="page-title">
+      <span class="eyebrow">Материалы для учителя</span>
+      <h1 id="teacher-title">Методический раздел</h1>
+      <p>Структура курса, планируемые результаты по ФГОС, оценивание и литература.</p>
+    </div>
+    <div class="teacher-grid stagger">
+      <div class="panel">
+        <h3><i data-lucide="layout-list" class="icon"></i>Структура курса</h3>
+        <div class="stats">
+          <div class="stat"><strong>34</strong><span>часа в год, 1 ч/нед</span></div>
+          <div class="stat"><strong>170</strong><span>часов за 5 лет</span></div>
+          <div class="stat"><strong>15–20%</strong><span>практика и проекты</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3><i data-lucide="clipboard-check" class="icon"></i>Система оценивания</h3>
+        <ul class="check-list">
+          <li><i data-lucide="check" class="icon"></i>5 класс — безотметочное (портфолио)</li>
+          <li><i data-lucide="check" class="icon"></i>6–9 классы — критериальное (устный ответ, проверочная, проект)</li>
+          <li><i data-lucide="check" class="icon"></i>Итог года — защита проекта</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3><i data-lucide="target" class="icon"></i>Планируемые результаты (ФГОС)</h3>
+        <div class="result-block"><strong>Личностные</strong><p>Гражданско-патриотическое воспитание, уважение к народам Прикамья, российская идентичность.</p></div>
+        <div class="result-block"><strong>Метапредметные</strong><p>Работа с источниками, картой, хронологией; участие в проектах и дискуссиях.</p></div>
+        <div class="result-block"><strong>Предметные</strong><p>Знание ключевых дат, событий, персоналий; умение соотносить события края и России.</p></div>
+      </div>
+      <div class="panel">
+        <h3><i data-lucide="book-marked" class="icon"></i>Рекомендуемая литература</h3>
+        <ul class="books">
+          <li><span class="spine" aria-hidden="true"></span>А.С. Зеленин. «Пермь и Пермский край: занимательное краеведение»</li>
+          <li><span class="spine" aria-hidden="true"></span>П. Корчагин. «Губернская столица Пермь»</li>
+          <li><span class="spine" aria-hidden="true"></span>А.А. Дмитриев. «Пермская старина»</li>
+          <li><span class="spine" aria-hidden="true"></span>Энциклопедия «Пермский край в Великой Отечественной войне»</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© История Прикамья — интерактивное пособие для 5–9 классов</p>
+    <p>Составлено по методическому пособию и поурочному планированию</p>
+  </div>
+</footer>
+
+<!-- Static image references so the preview resolves them; scripts read the resolved src -->
+<div id="assets" hidden aria-hidden="true">
+  <img data-asset="hero" src="./img/hero.jpg" alt=""><img data-asset="c5" src="./img/c5.jpg" alt=""><img data-asset="c6" src="./img/c6.jpg" alt=""><img data-asset="c7" src="./img/c7.jpg" alt=""><img data-asset="c8" src="./img/c8.jpg" alt=""><img data-asset="c9" src="./img/c9.jpg" alt="">
+  <img data-asset="t5-1" src="./img/t5-1.jpg" alt=""><img data-asset="t5-2" src="./img/t5-2.jpg" alt=""><img data-asset="t5-3" src="./img/t5-3.jpg" alt=""><img data-asset="t5-4" src="./img/t5-4.jpg" alt="">
+  <img data-asset="t6-1" src="./img/t6-1.jpg" alt=""><img data-asset="t6-2" src="./img/t6-2.jpg" alt=""><img data-asset="t6-3" src="./img/t6-3.jpg" alt=""><img data-asset="t6-4" src="./img/t6-4.jpg" alt=""><img data-asset="t6-5" src="./img/t6-5.jpg" alt="">
+  <img data-asset="t7-1" src="./img/t7-1.jpg" alt=""><img data-asset="t7-2" src="./img/t7-2.jpg" alt=""><img data-asset="t7-3" src="./img/t7-3.jpg" alt=""><img data-asset="t7-4" src="./img/t7-4.jpg" alt="">
+  <img data-asset="t8-1" src="./img/t8-1.jpg" alt=""><img data-asset="t8-2" src="./img/t8-2.jpg" alt=""><img data-asset="t8-3" src="./img/t8-3.jpg" alt=""><img data-asset="t8-4" src="./img/t8-4.jpg" alt="">
+  <img data-asset="t9-1" src="./img/t9-1.jpg" alt=""><img data-asset="t9-2" src="./img/t9-2.jpg" alt=""><img data-asset="t9-3" src="./img/t9-3.jpg" alt=""><img data-asset="t9-4" src="./img/t9-4.jpg" alt="">
+</div>
+
+<script>
+  function asset(key) {
+    const el = document.querySelector(`#assets [data-asset="${key}"]`);
+    return el ? el.src : `./img/${key}.jpg`;
+  }
+
+  const NAV = [
+    { id: 'home', label: 'Главная', icon: 'house' },
+    { id: 'classes', label: 'Классы', icon: 'library' },
+    { id: 'quiz', label: 'Викторины', icon: 'trophy' },
+    { id: 'projects', label: 'Проекты', icon: 'backpack' },
+    { id: 'teacher', label: 'Учителю', icon: 'graduation-cap' },
+  ];
+
+  const TIMELINE = [
+    ['~300 млн лет назад', 'Пермский период, море на месте края'],
+    ['1472', 'Вхождение Перми Великой в Русское государство'],
+    ['1581', 'Поход Ермака в Сибирь из Прикамья'],
+    ['1723', 'Основание Егошихинского завода (рождение Перми)'],
+    ['1781', 'Пермь становится губернским городом'],
+    ['1888', 'Н.Г. Славянов изобретает электросварку'],
+    ['1940', 'Пермь переименована в Молотов'],
+    ['1941–1945', 'Прикамье — «Арсенал Победы»'],
+    ['1992', 'Возвращение имени Пермь'],
+    ['2005', 'Образование Пермского края'],
+    ['2023', '300-летие Перми'],
+  ];
+
+  const CLASSES = {
+    5: {
+      title: 'Древнее Прикамье', short: 'Древнее Прикамье', img: asset('c5'),
+      alt: 'Бронзовый амулет в пермском зверином стиле',
+      era: 'От пермского периода (300 млн лет назад) до средневековья',
+      topics: [
+        { icon: 'waves', h: 'Пермский период', t: 'Около 300–250 млн лет назад на месте Прикамья было море. Учёный Родерик Мурчисон в 1841 году описал эти отложения и назвал эпоху <strong>пермским периодом</strong> — в честь нашего края!' },
+        { icon: 'axe', h: 'Каменный век', t: 'Первые люди пришли на берега Камы десятки тысяч лет назад. Стоянки им. Геращенова, Ганичаты. Занятия: охота, рыболовство, собирательство.' },
+        { icon: 'paw-print', h: 'Пермский звериный стиль', t: 'Уникальное искусство бронзового литья: фигурки медведя, ящера, птицы. Древние мастера создавали образы воинов с головами сов и фантастических существ.' },
+        { icon: 'scroll-text', h: 'Легенды', t: '<strong>Пер-богатырь</strong> и <strong>Кудым-Ош</strong> — герои мифов народов Прикамья, первопредки коми-пермяков.' },
+      ],
+      projects: ['«Музей одного экспоната»', '«Орудия каменного века»', '«Звериный стиль» (творческая мастерская)'],
+      allProjects: ['«Музей одного экспоната»', '«Орудия каменного века»', '«Звериный стиль» (творческая мастерская)'],
+    },
+    6: {
+      title: 'Пермь Великая', short: 'Пермь Великая', img: asset('c6'),
+      alt: 'Старинная белокаменная церковь Чердыни над рекой',
+      era: 'XI–XVII века. Русь и Прикамье.',
+      topics: [
+        { icon: 'landmark', h: 'Чердынь — древняя столица', t: 'Столица Перми Великой, древнейший город Прикамья. С 1451 года — центр Великопермского княжества.' },
+        { icon: 'calendar', h: '1472 год', t: 'Войско Ивана III захватило Покчу, Чердынь, Искор — <strong>Пермь Великая вошла в состав Русского государства</strong>.' },
+        { icon: 'gem', h: 'Соль — «белое золото»', t: 'Соликамск и Усолье — центры солеварения. Строгановские варницы давали до 3,5 млн пудов соли в год!' },
+        { icon: 'compass', h: 'Строгановы и Ермак', t: 'В 1558 году Иван Грозный пожаловал Строгановым огромные владения по Каме. В 1581 году они снарядили поход Ермака в Сибирь.' },
+        { icon: 'church', h: 'Старообрядчество', t: 'После раскола XVII века в глухих лесах Прикамья возникли скиты и старообрядческие поселения.' },
+      ],
+      projects: ['«Чердынский сундук»', '«Лента времени: 982–1700 гг.»', '«Маршрут по Чердыни»'],
+      allProjects: ['«Чердынский сундук»', '«Лента времени: 982–1700 гг.»', '«Маршрут по Чердыни»', '«Строгановская грамота»'],
+    },
+    7: {
+      title: 'Заводы и губерния', short: 'Заводы и губерния', img: asset('c7'),
+      alt: 'Литейный цех уральского завода XIX века',
+      era: 'XVIII–XIX века. Горнозаводской Урал.',
+      topics: [
+        { icon: 'hammer', h: '1723 год — рождение Перми', t: 'Заложен Егошихинский завод по плану В.Н. Татищева. <strong>4 (15) мая 1723 года</strong> — официальная дата рождения Перми.' },
+        { icon: 'building-2', h: '1781 год — губернский город', t: 'Указом Екатерины II открыто Пермское наместничество. Первый генерал-губернатор — Е.П. Кашкин. В 1796 г. — Пермская губерния (губернатор К.Ф. Модерах).' },
+        { icon: 'factory', h: 'Мотовилиха', t: 'Центр производства пушек. Здесь отлит 20-дюймовый «царь-пушка» (1868), построен 50-тонный паровой молот (1875).' },
+        { icon: 'zap', h: 'Н.Г. Славянов (1888)', t: 'Изобрёл способ <strong>дуговой электросварки</strong> плавящимся электродом. На заводе открылся первый в мире крупный электросварной цех!' },
+      ],
+      projects: ['«Мои предки на Урале»', '«Читаем старую карту Перми»', '«Город до революции»'],
+      allProjects: ['«Мои предки на Урале»', '«Читаем старую карту Перми»', '«Профессии заводского посёлка»', '«Город до революции»'],
+    },
+    8: {
+      title: 'Прикамье в XX веке', short: 'XX век (до 1945)', img: asset('c8'),
+      alt: 'Цех авиамоторного завода в 1940-е годы',
+      era: 'Рубеж XIX–XX вв. — Великая Отечественная война.',
+      topics: [
+        { icon: 'train-front', h: 'Пермская операция (1918–1919)', t: 'В декабре 1918 г. Пермь заняли войска Колчака («Пермская катастрофа»). В июле 1919 г. город освобождён Красной армией.' },
+        { icon: 'factory', h: 'Индустриализация 1930-х', t: 'Построены Березниковский содовый комбинат, Соликамский калийный рудник, Губахинский коксохимический завод. <strong>3 октября 1938 г.</strong> — образование Пермской области.' },
+        { icon: 'signpost', h: '1940 год', t: 'Город Пермь переименован в <strong>Молотов</strong> (в честь В.М. Молотова).' },
+        { icon: 'shield', h: 'Арсенал Победы', t: 'В Молотовскую область эвакуировано ~124 предприятия. Завод №19 выпускал двигатели <strong>АШ-82</strong> (конструктор А.Д. Швецов). «Мотовилиха» дала фронту 48,6 тыс. орудий — четверть всей артиллерии Красной армии!' },
+      ],
+      projects: ['«Арсенал Победы»', '«Индустрия моего города»', '«Бессмертный полк»'],
+      allProjects: ['«Арсенал Победы»', '«Индустрия моего города/района»', '«Заводы-гиганты»'],
+    },
+    9: {
+      title: 'От Молотова до Пермского края', short: 'Современность', img: asset('c9'),
+      alt: 'Набережная Перми и мост через Каму в сумерках',
+      era: '1945 — начало XXI века.',
+      topics: [
+        { icon: 'package', h: '«Почтовые ящики» и ЗАТО', t: 'Атомный и оборонный проекты. Закрытые города и секретные производства.' },
+        { icon: 'feather', h: '1992 год', t: 'Городу возвращено историческое имя — <strong>Пермь</strong>.' },
+        { icon: 'handshake', h: '1 декабря 2005 года', t: 'Пермская область и Коми-Пермяцкий автономный округ объединились в <strong>Пермский край</strong> — первый субъект федерации, образованный таким образом.' },
+        { icon: 'party-popper', h: '2023 год', t: 'Пермь отпраздновала <strong>300-летие</strong> города.' },
+      ],
+      projects: ['«История моей семьи в истории края»', '«Пермь-36: как сохранить память»', '«Туристический маршрут по краю»'],
+      allProjects: ['«История моей семьи в истории края»', '«Пермь-36: как сохранить память»', '«Туристический маршрут»', '«Прикамье: вызовы и перспективы»'],
+    },
+  };
+
+  const QUIZZES = {
+    5: [
+      {q: "В честь какого города назван целый геологический период?", o: ["Екатеринбург", "Пермь", "Кунгур"], a: 1},
+      {q: "Как называется уникальное искусство бронзового литья древних жителей края?", o: ["Пермский звериный стиль", "Ананьинская мозаика", "Гляденовская роспись"], a: 0},
+      {q: "Кто такие Пер-богатырь и Кудым-Ош?", o: ["Реальные князья", "Герои легенд и мифов", "Первые русские первопроходцы"], a: 1},
+      {q: "Чем занимались люди каменного века на берегах Камы?", o: ["Земледелием и торговлей", "Охотой, рыболовством и собирательством", "Работой на медных рудниках"], a: 1},
+      {q: "Кто описал пермский период в 1841 году?", o: ["Родерик Мурчисон", "В.Н. Татищев", "Н.Г. Славянов"], a: 0},
+      {q: "Что было на месте Прикамья около 300–250 млн лет назад?", o: ["Пустыня", "Море", "Ледник"], a: 1},
+      {q: "Каких животных чаще всего изображали мастера пермского звериного стиля?", o: ["Льва, слона, жирафа", "Коня, корову, козу", "Медведя, ящера, птицу"], a: 2},
+      {q: "Из какого материала отливали фигурки пермского звериного стиля?", o: ["Бронза", "Глина", "Золото"], a: 0},
+      {q: "Первопредками какого народа считаются Пер-богатырь и Кудым-Ош?", o: ["Коми-пермяков", "Татар", "Башкир"], a: 0},
+      {q: "Образы воинов с головами каких птиц создавали древние мастера?", o: ["Орлов", "Сов", "Лебедей"], a: 1}
+    ],
+    6: [
+      {q: "Какой город был древней столицей Перми Великой?", o: ["Соликамск", "Чердынь", "Кудымкар"], a: 1},
+      {q: "В каком году Пермь Великая вошла в состав Русского государства?", o: ["1472", "1581", "1723"], a: 0},
+      {q: "Что называли «белым золотом» Прикамья?", o: ["Медь", "Пушнина", "Соль"], a: 2},
+      {q: "Кто снарядил поход Ермака в Сибирь в 1581 году?", o: ["Иван Грозный", "Строгановы", "Новгородские купцы"], a: 1},
+      {q: "Кто создал древнепермскую азбуку?", o: ["Стефан Пермский", "Ермак", "Мурчисон"], a: 0},
+      {q: "С какого года Чердынь — центр Великопермского княжества?", o: ["1451", "1558", "1700"], a: 0},
+      {q: "Какие городки захватило войско Ивана III в 1472 году?", o: ["Пермь, Кунгур, Осу", "Покчу, Чердынь, Искор", "Соликамск, Усолье, Березники"], a: 1},
+      {q: "Какие города были центрами солеварения в Прикамье?", o: ["Чердынь и Кудымкар", "Кунгур и Оса", "Соликамск и Усолье"], a: 2},
+      {q: "Какой царь в 1558 году пожаловал Строгановым владения по Каме?", o: ["Иван Грозный", "Иван III", "Пётр I"], a: 0},
+      {q: "Где после церковного раскола XVII века возникли старообрядческие скиты?", o: ["В Москве", "В глухих лесах Прикамья", "На берегу Чёрного моря"], a: 1}
+    ],
+    7: [
+      {q: "Какая дата считается рождением города Перми?", o: ["1781 год", "1723 год", "1796 год"], a: 1},
+      {q: "Кто руководил экспедицией, заложившей Егошихинский завод?", o: ["В.И. де Геннин", "В.Н. Татищев", "К.Ф. Модерах"], a: 1},
+      {q: "Какое изобретение сделал Н.Г. Славянов в 1888 году?", o: ["Паровой молот", "Дуговая электросварка", "Царь-пушка"], a: 1},
+      {q: "Как назывался завод — центр производства пушек?", o: ["Мотовилиха", "Суксун", "Нытва"], a: 0},
+      {q: "В каком году Пермь стала губернским городом?", o: ["1723", "1781", "1796"], a: 1},
+      {q: "Указом какой императрицы было открыто Пермское наместничество?", o: ["Елизаветы Петровны", "Анны Иоанновны", "Екатерины II"], a: 2},
+      {q: "Кто стал первым генерал-губернатором Пермского наместничества?", o: ["Е.П. Кашкин", "К.Ф. Модерах", "В.Н. Татищев"], a: 0},
+      {q: "В каком году образована Пермская губерния?", o: ["1781", "1796", "1838"], a: 1},
+      {q: "В каком году на Мотовилихе отлита 20-дюймовая «царь-пушка»?", o: ["1868", "1888", "1723"], a: 0},
+      {q: "Какой паровой молот построили на Мотовилихе в 1875 году?", o: ["5-тонный", "50-тонный", "500-тонный"], a: 1}
+    ],
+    8: [
+      {q: "Как называли Молотовскую область в годы ВОВ?", o: ["Кузница страны", "Арсенал Победы", "Щит Родины"], a: 1},
+      {q: "В каком году Пермь переименовали в Молотов?", o: ["1923", "1940", "1941"], a: 1},
+      {q: "Какие авиадвигатели (АШ-82) выпускал завод №19?", o: ["Конструкции Н.Г. Славянова", "Конструкции А.Д. Швецова", "Конструкции В.Н. Татищева"], a: 1},
+      {q: "Что такое «Пермская операция» (1918–1919)?", o: ["Промышленная выставка", "Сражение Гражданской войны", "Название трамвая"], a: 1},
+      {q: "Когда образована Пермская область?", o: ["3 октября 1938", "1 декабря 1941", "9 мая 1945"], a: 0},
+      {q: "Чьи войска заняли Пермь в декабре 1918 года?", o: ["Деникина", "Колчака", "Врангеля"], a: 1},
+      {q: "Когда Пермь была освобождена Красной армией?", o: ["В декабре 1918 года", "В мае 1920 года", "В июле 1919 года"], a: 2},
+      {q: "Какой комбинат построили в Березниках в 1930-е годы?", o: ["Содовый", "Автомобильный", "Текстильный"], a: 0},
+      {q: "Сколько примерно предприятий эвакуировали в Молотовскую область в годы войны?", o: ["Около 12", "Около 124", "Около 1000"], a: 1},
+      {q: "Какую долю всей артиллерии Красной армии дала фронту «Мотовилиха»?", o: ["Четверть", "Десятую часть", "Половину"], a: 0}
+    ],
+    9: [
+      {q: "В каком году городу возвращено имя Пермь?", o: ["1957", "1991", "1992"], a: 2},
+      {q: "Когда образован Пермский край?", o: ["1 декабря 2005", "12 июня 1990", "1 сентября 2003"], a: 0},
+      {q: "Сколько лет исполнилось Перми в 2023 году?", o: ["250", "300", "350"], a: 1},
+      {q: "Что такое «Пермь-36»?", o: ["Номер трамвая", "Бывший лагерь, ныне музей", "Год основания университета"], a: 1},
+      {q: "Когда прошёл референдум об объединении региона?", o: ["2003", "2005", "1992"], a: 0},
+      {q: "Какие субъекты объединились в Пермский край?", o: ["Пермская и Свердловская области", "Пермская область и Коми-Пермяцкий автономный округ", "Пермская область и Удмуртия"], a: 1},
+      {q: "Чем были «почтовые ящики» в советское время?", o: ["Секретными предприятиями", "Почтовыми отделениями", "Складами товаров"], a: 0},
+      {q: "Что такое ЗАТО?", o: ["Заповедник", "Музей под открытым небом", "Закрытый город с особым режимом"], a: 2},
+      {q: "Каким по счёту субъектом России, образованным объединением регионов, стал Пермский край?", o: ["Первым", "Вторым", "Пятым"], a: 0},
+      {q: "Какое название носил город Пермь с 1940 года?", o: ["Свердловск", "Горький", "Молотов"], a: 2}
+    ]
+  };
+
+  // Порядок пояснений совпадает с порядком вопросов в QUIZZES
+  const EXPLANATIONS = {
+    5: [
+      "Пермский период назван в честь Пермской губернии: именно здесь Родерик Мурчисон изучил отложения этой эпохи.",
+      "Пермский звериный стиль — бронзовое литьё древних мастеров Прикамья: фигурки медведей, ящеров, птиц и фантастических существ.",
+      "Пер-богатырь и Кудым-Ош — не реальные люди, а герои легенд и мифов народов Прикамья.",
+      "В каменном веке люди ещё не знали земледелия и металлов: они добывали пищу охотой, рыболовством и собирательством.",
+      "Шотландский геолог Родерик Мурчисон в 1841 году описал отложения в Прикамье и назвал эпоху пермским периодом.",
+      "Около 300–250 млн лет назад край покрывало море — поэтому здесь так много соли, известняка и окаменелостей.",
+      "Мастера звериного стиля изображали медведя, ящера и птицу — главных существ в представлениях древних народов о мире.",
+      "Фигурки отливали из бронзы — сплава меди и олова. Многие из них хранятся в музеях Перми и Чердыни.",
+      "Пер-богатырь и Кудым-Ош почитаются в легендах как первопредки коми-пермяков.",
+      "Древние мастера создавали образы воинов с головами сов — сова считалась мудрой и связанной с миром духов."
+    ],
+    6: [
+      "Чердынь — древнейший город Прикамья и столица Перми Великой.",
+      "В 1472 году войско Ивана III присоединило Пермь Великую к Русскому государству.",
+      "Соль называли «белым золотом»: она была очень дорогой и приносила огромные доходы.",
+      "Поход Ермака в Сибирь в 1581 году снарядили купцы и промышленники Строгановы.",
+      "Стефан Пермский в XIV веке создал азбуку для коми-пермяков (анбур) и проповедовал христианство в крае.",
+      "С 1451 года Чердынь стала центром Великопермского княжества.",
+      "В 1472 году войско Ивана III захватило городки Покчу, Чердынь и Искор.",
+      "Соликамск и Усолье были главными центрами солеварения — само название «Соликамск» означает «соль на Каме».",
+      "В 1558 году Иван Грозный пожаловал Строгановым огромные владения по реке Каме.",
+      "После раскола старообрядцы уходили от преследований в глухие леса Прикамья и основывали там скиты."
+    ],
+    7: [
+      "4 (15) мая 1723 года заложен Егошихинский медеплавильный завод — эта дата считается днём рождения Перми.",
+      "Егошихинский завод заложен по плану В.Н. Татищева — управляющего уральскими казёнными заводами.",
+      "В 1888 году Н.Г. Славянов изобрёл дуговую электросварку плавящимся электродом.",
+      "Мотовилиха — крупнейший центр производства пушек, где отлили 20-дюймовую «царь-пушку».",
+      "В 1781 году указом Екатерины II открыто Пермское наместничество, и Пермь стала губернским городом.",
+      "Пермское наместничество открыто указом Екатерины II в 1781 году.",
+      "Первым генерал-губернатором Пермского наместничества стал Е.П. Кашкин.",
+      "В 1796 году наместничество преобразовали в Пермскую губернию, губернатором стал К.Ф. Модерах.",
+      "20-дюймовую «царь-пушку» отлили на Мотовилихе в 1868 году. Сегодня её можно увидеть в Перми.",
+      "В 1875 году на Мотовилихе построили 50-тонный паровой молот — один из крупнейших в мире на то время."
+    ],
+    8: [
+      "Молотовскую область называли «Арсеналом Победы»: её заводы давали фронту орудия, двигатели и боеприпасы.",
+      "В 1940 году Пермь переименовали в Молотов в честь государственного деятеля В.М. Молотова.",
+      "Авиадвигатели АШ-82 сконструировал А.Д. Швецов — их ставили на самолёты Ла-5, Ла-7 и Ту-2.",
+      "Пермская операция — сражение Гражданской войны между белыми войсками Колчака и Красной армией.",
+      "Пермская область образов��на 3 октября 1938 года.",
+      "В декабре 1918 года Пермь заняли войска Колчака — это событие назвали «Пермской катастрофой».",
+      "В июле 1919 года Красная армия освободила Пермь.",
+      "В 1930-е годы в Березниках построили содовый комбинат — часть индустриализации края.",
+      "В годы войны в Молотовскую область эвакуировали около 124 предприятий.",
+      "«Мотовилиха» дала фронту 48,6 тыс. орудий — четверть всей артиллерии Красной армии."
+    ],
+    9: [
+      "Согласно пособию, имя Пермь вернули городу в 1992 году. Обратите внимание: во многих источниках указан 1957 год — уточните у учителя.",
+      "1 декабря 2005 года Пермская область и Коми-Пермяцкий автономный округ объединились в Пермский край.",
+      "Пермь основана в 1723 году, поэтому в 2023 году городу исполнилось 300 лет.",
+      "«Пермь-36» — бывший лагерь для политических заключённых. Сегодня там музей памяти жертв политических репрессий.",
+      "Референдум об объединении Пермской области и Коми-Пермяцкого округа прошёл в 2003 году.",
+      "Пермский край образован объединением Пермской области и Коми-Пермяцкого автономного округа.",
+      "«Почтовыми ящиками» называли секретные предприятия: вместо адреса у них был только номер почтового ящика.",
+      "ЗАТО — закрытое административно-территориальное образование: город с особым режимом въезда и секретны��и производствами.",
+      "Пермский край стал первым субъектом России, образованным объединением регионов.",
+      "С 1940 года город назывался Молотов — в честь В.М. Молотова."
+    ]
+  };
+  Object.entries(EXPLANATIONS).forEach(([num, list]) => list.forEach((e, i) => { QUIZZES[num][i].e = e; }));
+
+  const LETTERS = ['А', 'Б', 'В', 'Г'];
+  const bestScores = {};
+  let currentView = 'home';
+
+  const icons = () => window.lucide && lucide.createIcons();
+
+  /* ---------- Navigation ---------- */
+  function renderNav() {
+    document.querySelectorAll('[data-nav]').forEach(nav => {
+      nav.innerHTML = NAV.map(n => `
+        <button onclick="go('${n.id}')" data-target="${n.id}" ${n.id === activeTab() ? 'aria-current="page"' : ''}>
+          <i data-lucide="${n.icon}" class="icon"></i><span>${n.label}</span>
+        </button>`).join('');
+    });
+  }
+  function activeTab() { return currentView === 'class' ? 'classes' : currentView; }
+
+  function go(id) {
+    stopTimer();
+    currentView = id;
+    document.querySelectorAll('.view').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (id === 'quiz') backToQuizMenu();
+    renderNav();
+    icons();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------- Class cards ---------- */
+  function renderClassGrids() {
+    const finalBest = document.getElementById('finalBest');
+    if (finalBest) finalBest.textContent = bestScores.final !== undefined ? `Ваш рекорд: ${bestScores.final} из ${FINAL_TOTAL}` : '';
+    document.querySelectorAll('[data-class-grid]').forEach(grid => {
+      const isQuiz = grid.dataset.classGrid === 'quiz';
+      grid.innerHTML = Object.entries(CLASSES).map(([n, c]) => {
+        const best = bestScores[n];
+        return `
+        <button class="class-card ${isQuiz ? 'quiz-card' : ''}" onclick="${isQuiz ? `startQuiz(${n})` : `showClass(${n})`}" aria-label="${n} класс: ${c.short}${isQuiz ? ', викторина' : ''}">
+          <img src="${c.img}" alt="" loading="lazy">
+          <span class="grade">${n} класс</span>
+          <span class="body">
+            <h3>${c.short}</h3>
+            <span class="meta">
+              ${isQuiz
+                ? (best !== undefined ? `<span class="best"><i data-lucide="star" class="icon" style="width:14px;height:14px"></i>Рекорд: ${best}/${QUIZZES[n].length}</span>` : `<span>${QUIZZES[n].length} вопросов</span>`)
+                : `<span>${c.topics.length} темы · ${c.projects.length} проекта</span>`}
+              <span class="arrow" aria-hidden="true"><i data-lucide="${isQuiz ? 'play' : 'arrow-up-right'}" class="icon" style="width:18px;height:18px"></i></span>
+            </span>
+          </span>
+        </button>`;
+      }).join('');
+    });
+  }
+
+  /* ---------- Class detail ---------- */
+  function showClass(num) {
+    stopTimer();
+    const c = CLASSES[num];
+    const nums = Object.keys(CLASSES).map(Number);
+    const prev = nums[nums.indexOf(num) - 1];
+    const next = nums[nums.indexOf(num) + 1];
+    document.getElementById('class').innerHTML = `
+      <button class="back" onclick="go('classes')"><i data-lucide="arrow-left" class="icon"></i>Все классы</button>
+      <div class="detail-hero">
+        <img src="${c.img}" alt="${c.alt}">
+        <div class="inner">
+          <span class="grade-pill">${num} класс</span>
+          <h1>${c.title}</h1>
+          <p><strong>Эпоха:</strong> ${c.era}</p>
+        </div>
+      </div>
+      <div class="detail-layout">
+        <div class="topics stagger">
+          ${c.topics.map((t, i) => `
+            <article class="topic">
+              <div class="topic-media">
+                <img src="${asset(`t${num}-${i + 1}`)}" alt="" loading="lazy">
+              </div>
+              <div class="topic-body">
+                <span class="topic-icon"><i data-lucide="${t.icon}" class="icon"></i></span>
+                <h3>${t.h}</h3>
+                <p>${t.t}</p>
+              </div>
+            </article>`).join('')}
+        </div>
+        <aside class="aside">
+          <div class="panel">
+            <h3><i data-lucide="target" class="icon"></i>Главные проекты</h3>
+            <ul class="chip-list">${c.projects.map(p => `<li>${p}</li>`).join('')}</ul>
+          </div>
+          <div class="panel panel-cta">
+            <h3><i data-lucide="trophy" class="icon"></i>Проверь себя</h3>
+            <p>${QUIZZES[num].length} вопросов по теме «${c.short}».</p>
+            <button class="btn btn-primary" onclick="go('quiz'); startQuiz(${num})">Начать викторину</button>
+          </div>
+          <div class="pager">
+            <button class="btn btn-outline" ${prev ? `onclick="showClass(${prev})"` : 'disabled'}><i data-lucide="arrow-left" class="icon"></i>${prev ? prev + ' класс' : '—'}</button>
+            <button class="btn btn-outline" ${next ? `onclick="showClass(${next})"` : 'disabled'}>${next ? next + ' класс' : '—'}<i data-lucide="arrow-right" class="icon"></i></button>
+          </div>
+        </aside>
+      </div>`;
+    currentView = 'class';
+    document.querySelectorAll('.view').forEach(s => s.classList.remove('active'));
+    document.getElementById('class').classList.add('active');
+    renderNav();
+    icons();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------- Timeline ---------- */
+  function renderTimeline() {
+    document.getElementById('timeline').innerHTML = TIMELINE.map(([d, t]) => `
+      <li class="tl-item"><div class="tl-dot" aria-hidden="true"></div><div class="tl-date">${d}</div><p class="tl-text">${t}</p></li>`).join('');
+  }
+  function scrollTimeline(dir) {
+    const el = document.getElementById('timeline');
+    el.scrollBy({ left: dir * el.clientWidth * 0.7, behavior: 'smooth' });
+  }
+
+  /* ---------- Projects ---------- */
+  function renderProjects() {
+    document.getElementById('projectList').innerHTML = Object.entries(CLASSES).map(([n, c]) => `
+      <article class="project-row">
+        <img src="${c.img}" alt="" loading="lazy">
+        <div class="body">
+          <h3>${n} класс <small>· ${c.short}</small></h3>
+          <div class="tags">${c.allProjects.map(p => `<span class="tag">${p}</span>`).join('')}</div>
+        </div>
+      </article>`).join('');
+  }
+
+  /* ---------- Quiz ---------- */
+  const quiz = { num: null, idx: 0, score: 0, results: [], questions: [], startedAt: 0, timeouts: 0 };
+  const QUESTION_TIME = 30;
+  const timer = { enabled: true, id: null, endsAt: 0 };
+
+  function stopTimer() {
+    clearInterval(timer.id);
+    timer.id = null;
+  }
+
+  function startTimer() {
+    stopTimer();
+    if (!timer.enabled) return;
+    timer.endsAt = Date.now() + QUESTION_TIME * 1000;
+    const tick = () => {
+      const left = Math.max(0, (timer.endsAt - Date.now()) / 1000);
+      const secs = Math.ceil(left);
+      const box = document.getElementById('quizTimer');
+      const bar = document.getElementById('timerBar');
+      if (!box || !bar) return stopTimer();
+      box.querySelector('[data-secs]').textContent = secs;
+      box.classList.toggle('low', secs <= 10);
+      bar.style.transform = `scaleX(${left / QUESTION_TIME})`;
+      bar.classList.toggle('low', secs <= 10);
+      if (left <= 0) {
+        stopTimer();
+        quiz.timeouts++;
+        checkAnswer(-1);
+      }
+    };
+    tick();
+    timer.id = setInterval(tick, 100);
+  }
+
+  function toggleTimer(on) {
+    timer.enabled = on;
+    document.getElementById('timerHint').textContent = on ? `${QUESTION_TIME} секунд на каждый вопрос` : 'Отвечайте в своём темпе';
+  }
+
+  function formatTime(ms) {
+    const s = Math.round(ms / 1000);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  const FINAL_PER_CLASS = 3;
+  const FINAL_TOTAL = Object.keys(QUIZZES).length * FINAL_PER_CLASS;
+
+  function buildQuestions(num) {
+    const pool = num === 'final'
+      ? shuffle(Object.keys(QUIZZES).flatMap(n => shuffle(QUIZZES[n]).slice(0, FINAL_PER_CLASS).map(item => ({ ...item, cls: Number(n) }))))
+      : shuffle(QUIZZES[num]).map(item => ({ ...item, cls: num }));
+    return pool.map(item => {
+      const order = shuffle(item.o.map((_, i) => i));
+      return { q: item.q, o: order.map(i => item.o[i]), a: order.indexOf(item.a), e: item.e, cls: item.cls };
+    });
+  }
+
+  function quizMeta(num) {
+    if (num === 'final') return { img: asset('hero'), label: 'Итоговая · все классы' };
+    return { img: CLASSES[num].img, label: `${num} класс · ${CLASSES[num].short}` };
+  }
+
+  function startQuiz(num) {
+    num = num === 'final' ? 'final' : Number(num);
+    Object.assign(quiz, { num, idx: 0, score: 0, results: [], questions: buildQuestions(num), startedAt: Date.now(), timeouts: 0 });
+    document.getElementById('quizMenu').hidden = true;
+    document.getElementById('quizContent').hidden = false;
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function quizHeader() {
+    const meta = quizMeta(quiz.num);
+    const total = quiz.questions.length;
+    const segs = Array.from({ length: total }, (_, i) => {
+      const cls = quiz.results[i] === true ? 'ok' : quiz.results[i] === false ? 'bad' : i === quiz.idx ? 'current' : '';
+      return `<span class="seg ${cls}"></span>`;
+    }).join('');
+    return `
+      <button class="back" onclick="backToQuizMenu()"><i data-lucide="arrow-left" class="icon"></i>К меню викторин</button>
+      <div class="quiz-top">
+        <span class="quiz-tag"><img src="${meta.img}" alt="">${meta.label}</span>
+        <span class="quiz-badges">
+          ${timer.enabled && quiz.idx < total ? `<span class="quiz-timer" id="quizTimer" role="timer" aria-label="Осталось секунд"><i data-lucide="timer" class="icon"></i><span data-secs>${QUESTION_TIME}</span><span aria-hidden="true">с</span></span>` : ''}
+          <span class="quiz-score" aria-label="Правильных ответов">${quiz.score} / ${total}</span>
+        </span>
+      </div>
+      <div class="progress">
+        <div class="progress-segs" style="--n:${total}" aria-hidden="true">${segs}</div>
+        <span class="progress-label">Вопрос ${Math.min(quiz.idx + 1, total)} из ${total}</span>
+      </div>`;
+  }
+
+  function renderQuestion() {
+    const q = quiz.questions[quiz.idx];
+    document.getElementById('quizContent').innerHTML = quizHeader() + `
+      <div class="question" role="group" aria-labelledby="qText">
+        ${timer.enabled ? '<div class="timer-track" aria-hidden="true"><div class="timer-bar" id="timerBar"></div></div>' : ''}
+        <h2 id="qText">${q.q}</h2>
+        <div class="options">
+          ${q.o.map((opt, j) => `
+            <button class="option" onclick="checkAnswer(${j})">
+              <span class="letter">${LETTERS[j]}</span><span>${opt}</span>
+              <span class="state"><i data-lucide="${j === q.a ? 'circle-check' : 'circle-x'}" class="icon"></i></span>
+            </button>`).join('')}
+        </div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+      </div>`;
+    icons();
+    startTimer();
+  }
+
+  function checkAnswer(selected) {
+    const q = quiz.questions[quiz.idx];
+    const correct = selected === q.a;
+    if (quiz.results[quiz.idx] !== undefined) return;
+    stopTimer();
+    const timedOut = selected === -1;
+    document.getElementById('quizTimer')?.classList.add('done');
+    quiz.results[quiz.idx] = correct;
+    if (correct) quiz.score++;
+
+    document.querySelectorAll('.option').forEach((btn, i) => {
+      btn.disabled = true;
+      if (i === q.a) btn.classList.add('correct');
+      else if (i === selected) btn.classList.add('wrong');
+      else btn.classList.add('dim');
+    });
+
+    const isLast = quiz.idx === quiz.questions.length - 1;
+    document.getElementById('feedback').innerHTML = `
+      <div class="explain ${correct ? 'ok' : 'bad'}">
+        <span class="feedback-msg ${correct ? 'ok' : 'bad'}">
+          <i data-lucide="${correct ? 'sparkles' : timedOut ? 'alarm-clock-off' : 'info'}" class="icon"></i>
+          ${correct ? 'Верно!' : (timedOut ? 'Время вышло! ' : '') + 'Правильный ответ: ' + q.o[q.a]}
+        </span>
+        ${q.e ? `<p><i data-lucide="lightbulb" class="icon"></i><span>${q.e}</span></p>` : ''}
+      </div>
+      <button class="btn btn-dark" id="nextBtn" onclick="nextQuestion()">${isLast ? 'Результат' : 'Дальше'}<i data-lucide="arrow-right" class="icon"></i></button>`;
+    document.querySelector('.quiz-score').textContent = `${quiz.score} / ${quiz.questions.length}`;
+    document.querySelectorAll('.seg')[quiz.idx].className = 'seg ' + (correct ? 'ok' : 'bad');
+    icons();
+    document.getElementById('nextBtn').focus({ preventScroll: true });
+  }
+
+  function nextQuestion() {
+    quiz.idx++;
+    if (quiz.idx < quiz.questions.length) renderQuestion();
+    else showResult();
+  }
+
+  function breakdownHtml() {
+    const rows = Object.keys(CLASSES).map(n => {
+      const idxs = quiz.questions.map((q, i) => q.cls === Number(n) ? i : -1).filter(i => i >= 0);
+      const ok = idxs.filter(i => quiz.results[i]).length;
+      const weak = ok < idxs.length;
+      return `
+        <li class="bd-row">
+          <img src="${CLASSES[n].img}" alt="">
+          <span class="bd-info">
+            <strong>${n} класс · ${CLASSES[n].short}</strong>
+            <span class="bd-bar" aria-hidden="true"><span style="width:${idxs.length ? ok / idxs.length * 100 : 0}%"></span></span>
+          </span>
+          <span class="bd-score">${ok}/${idxs.length}</span>
+          ${weak ? `<button class="bd-link" onclick="showClass(${n})" aria-label="Повторить ${n} класс"><i data-lucide="book-open" class="icon"></i><span>Повторить</span></button>` : `<span class="bd-ok" aria-label="Всё верно"><i data-lucide="circle-check" class="icon"></i></span>`}
+        </li>`;
+    }).join('');
+    return `<div class="breakdown"><h3>Результат по классам</h3><ul>${rows}</ul></div>`;
+  }
+
+  function showResult() {
+    const total = quiz.questions.length;
+    const percent = (quiz.score / total) * 100;
+    const isFinal = quiz.num === 'final';
+    bestScores[quiz.num] = Math.max(bestScores[quiz.num] ?? 0, quiz.score);
+    let title, msg;
+    if (percent === 100) { title = isFinal ? 'Знаток истории Прикамья!' : 'Отлично!'; msg = isFinal ? 'Вы безупречно прошли итоговую викторину по всем классам!' : 'Вы — знаток истории Прикамья!'; }
+    else if (percent >= 70) { title = 'Хороший результат!'; msg = 'Так держать!'; }
+    else if (percent >= 50) { title = 'Неплохо'; msg = 'Но стоит повторить материал.'; }
+    else { title = 'Попробуйте ещё раз'; msg = 'Рекомендуем перечитать раздел и попробовать снова!'; }
+
+    const r = 80, circ = 2 * Math.PI * r;
+    document.getElementById('quizContent').innerHTML = quizHeader() + `
+      <div class="result">
+        <div class="ring">
+          <svg viewBox="0 0 180 180" aria-hidden="true">
+            <circle class="track" cx="90" cy="90" r="${r}"></circle>
+            <circle class="bar" id="ringBar" cx="90" cy="90" r="${r}" stroke-dasharray="${circ}" stroke-dashoffset="${circ}"></circle>
+          </svg>
+          <div class="label"><div><strong>${quiz.score}</strong><br><span>из ${total}</span></div></div>
+        </div>
+        <h2>${title}</h2>
+        <p>${msg}</p>
+        <div class="result-stats">
+          <span><i data-lucide="clock" class="icon"></i>Время: ${formatTime(Date.now() - quiz.startedAt)}</span>
+          ${timer.enabled ? `<span><i data-lucide="alarm-clock-off" class="icon"></i>Не успели ответить: ${quiz.timeouts}</span>` : ''}
+        </div>
+        ${isFinal ? breakdownHtml() : ''}
+        <div class="result-actions">
+          <button class="btn btn-dark" onclick="startQuiz('${quiz.num}')"><i data-lucide="rotate-ccw" class="icon"></i>Пройти заново</button>
+          ${isFinal ? '' : `<button class="btn btn-outline" onclick="showClass(${quiz.num})"><i data-lucide="book-open" class="icon"></i>Повторить тему</button>`}
+          <button class="btn btn-outline" onclick="backToQuizMenu()">Другая викторина</button>
+        </div>
+      </div>`;
+    document.querySelector('.progress-label').textContent = 'Викторина завершена';
+    icons();
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      document.getElementById('ringBar').style.strokeDashoffset = circ * (1 - quiz.score / total);
+    }));
+  }
+
+  function backToQuizMenu() {
+    stopTimer();
+    document.getElementById('quizMenu').hidden = false;
+    const content = document.getElementById('quizContent');
+    content.hidden = true;
+    content.innerHTML = '';
+    renderClassGrids();
+    icons();
+  }
+
+  renderNav();
+  renderClassGrids();
+  renderTimeline();
+  renderProjects();
+  icons();
+</script>
+</body>
+</html>
